@@ -74,5 +74,11 @@
 	<string>This app requires Bluetooth to connect with your ESP32 Smart Home board.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app uses the local network to communicate with smart home controllers and devices.</string>
+
+	<!-- Microphone & Speech Recognition for Voice Commands -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires microphone access to listen to your voice commands for controlling smart home appliances.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>This app uses speech recognition to convert your spoken commands into smart home actions.</string>
 </dict>
 </plist>

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/mqtt_service.dart';
 import 'ir_remote_screen.dart';
+import 'firmware_update_screen.dart';
+import 'voice_assistant_modal.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -331,6 +333,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  void _openVoiceAssistant() {
+    final mqtt = Provider.of<MqttService>(context, listen: false);
+    final currentRoom = _rooms.isNotEmpty && _selectedRoomIndex < _rooms.length
+        ? _rooms[_selectedRoomIndex]
+        : {'name': 'Living Room', 'deviceId': 'ThaleSmart_E4B1F0'};
+    VoiceAssistantModal.show(
+      context,
+      mqttService: mqtt,
+      deviceState: mqtt.currentState,
+      roomName: currentRoom['name'] ?? 'Living Room',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mqtt = Provider.of<MqttService>(context);
@@ -352,63 +367,129 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ThaleSmart', style: TextStyle(fontWeight: FontWeight.bold)),
+        titleSpacing: 16,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'ThaleSmart',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDeviceOnline
+                    ? Colors.greenAccent
+                    : (isCloudConnected ? Colors.tealAccent : Colors.redAccent),
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_remote_outlined),
-            tooltip: 'Configure IR Remote',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const IrRemoteScreen()),
-              );
-            },
+            icon: const Icon(Icons.mic, color: Colors.tealAccent),
+            tooltip: 'Voice Assistant',
+            onPressed: _openVoiceAssistant,
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                final mqtt = Provider.of<MqttService>(context, listen: false);
-                if (!mqtt.isConnected) {
-                  _switchRoom(_selectedRoomIndex);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Reconnecting to ThaleSmart...'), duration: Duration(seconds: 2)),
-                  );
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            tooltip: 'More Options',
+            onSelected: (val) {
+              if (val == 'ota') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FirmwareUpdateScreen(
+                      deviceId: currentRoom['deviceId'] ?? 'ThaleSmart_E4B1F0',
+                      roomName: currentRoom['name'] ?? 'Living Room',
+                      deviceState: mqtt.currentState,
+                    ),
+                  ),
+                );
+              } else if (val == 'ir') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const IrRemoteScreen()),
+                );
+              } else if (val == 'reconnect') {
+                _switchRoom(_selectedRoomIndex);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Reconnecting to ThaleSmart...'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              }
+            },
+            itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'status',
+                enabled: false,
                 child: Row(
                   children: [
                     Icon(
                       Icons.circle,
-                      size: 12,
+                      size: 10,
                       color: isDeviceOnline
                           ? Colors.greenAccent
                           : (isCloudConnected ? Colors.tealAccent : Colors.redAccent),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Text(
                       isDeviceOnline
-                          ? 'Online'
-                          : (isCloudConnected ? 'Connected' : 'Offline (Tap)'),
+                          ? 'Online (ESP32 Live)'
+                          : (isCloudConnected ? 'Connected (Broker)' : 'Offline'),
                       style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
                         color: isDeviceOnline
                             ? Colors.greenAccent
                             : (isCloudConnected ? Colors.tealAccent : Colors.redAccent),
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(
+                value: 'ota',
+                child: Row(
+                  children: [
+                    Icon(Icons.system_update_alt_rounded, size: 20, color: Colors.teal),
+                    SizedBox(width: 12),
+                    Text('Firmware Update (OTA)'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'ir',
+                child: Row(
+                  children: [
+                    Icon(Icons.settings_remote_outlined, size: 20, color: Colors.teal),
+                    SizedBox(width: 12),
+                    Text('Configure IR Remote'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'reconnect',
+                child: Row(
+                  children: [
+                    Icon(Icons.refresh, size: 20, color: Colors.grey),
+                    SizedBox(width: 12),
+                    Text('Reconnect MQTT'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.fromLTRB(14.0, 12.0, 14.0, 100.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -542,9 +623,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 14,
-                childAspectRatio: 0.88,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.95,
               ),
               itemCount: relays.isNotEmpty ? relays.length : 4,
               itemBuilder: (context, index) {
@@ -581,7 +662,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ? () => mqtt.setRelay(channelNum, isOn ? 0 : 1)
                         : null,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -591,38 +672,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             children: [
                               CircleAvatar(
                                 backgroundColor: isOn ? Colors.teal : Colors.grey.withOpacity(0.15),
-                                radius: 20,
+                                radius: 17,
                                 child: Icon(
                                   _parseApplianceIcon(relayIconKey),
-                                  size: 20,
+                                  size: 17,
                                   color: isOn ? Colors.white : Colors.grey.shade400,
                                 ),
                               ),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.edit_outlined, size: 18),
-                                    tooltip: 'Rename',
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(),
-                                    color: Colors.grey,
-                                    onPressed: () => _showEditRelayDialog(
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () => _showEditRelayDialog(
                                       channelNum,
                                       relayName,
                                       relayIconKey,
                                       mqtt,
                                     ),
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(4.0),
+                                      child: Icon(Icons.edit_outlined, size: 16, color: Colors.grey),
+                                    ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  IconButton(
-                                    icon: const Icon(Icons.timer_outlined, size: 20),
-                                    tooltip: 'Timer',
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(),
-                                    color: isOn ? Colors.tealAccent : Colors.grey,
-                                    onPressed: canControl
+                                  const SizedBox(width: 4),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: canControl
                                         ? () => _showTimerDialog(context, channelNum, mqtt)
                                         : null,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4.0),
+                                      child: Icon(
+                                        Icons.timer_outlined,
+                                        size: 17,
+                                        color: isOn ? Colors.tealAccent : Colors.grey,
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -636,36 +722,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                              fontSize: 14,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             isOn ? 'ON' : 'OFF',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: isOn ? Colors.tealAccent : Colors.grey,
                             ),
                           ),
                           const Spacer(),
-                          // Bottom: Interactive Switch
+                          // Bottom: Interactive Switch neatly fitted inside card box
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
-                                isOn ? 'Tap to turn OFF' : 'Tap to turn ON',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey.shade500,
+                              Expanded(
+                                child: Text(
+                                  isOn ? 'Tap to OFF' : 'Tap to ON',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    color: isOn ? Colors.tealAccent : Colors.grey.shade500,
+                                  ),
                                 ),
                               ),
-                              Switch(
-                                value: isOn,
-                                activeColor: Colors.teal,
-                                onChanged: canControl
-                                    ? (val) => mqtt.setRelay(channelNum, val ? 1 : 0)
-                                    : null,
+                              Transform.scale(
+                                scale: 0.72,
+                                alignment: Alignment.centerRight,
+                                child: Switch(
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  value: isOn,
+                                  activeColor: Colors.teal,
+                                  onChanged: canControl
+                                      ? (val) => mqtt.setRelay(channelNum, val ? 1 : 0)
+                                      : null,
+                                ),
                               ),
                             ],
                           ),
@@ -678,6 +775,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'voice_fab',
+        elevation: 6,
+        backgroundColor: Colors.tealAccent,
+        onPressed: _openVoiceAssistant,
+        child: const Icon(Icons.mic, color: Colors.black, size: 26),
       ),
     );
   }

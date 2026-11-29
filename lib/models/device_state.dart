@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 class DeviceState {
   final String deviceId;
   final bool isOnline;

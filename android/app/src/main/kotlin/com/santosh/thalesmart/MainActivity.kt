@@ -1,4 +1,4 @@
-package com.example.smart_home_esp32
+package com.santosh.thalesmart
 
 import io.flutter.embedding.android.FlutterActivity
 
