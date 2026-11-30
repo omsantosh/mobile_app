@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../services/mqtt_service.dart';
 import '../services/voice_command_service.dart';
 import '../models/device_state.dart';
@@ -43,13 +44,16 @@ class VoiceAssistantModal extends StatefulWidget {
 class _VoiceAssistantModalState extends State<VoiceAssistantModal>
     with SingleTickerProviderStateMixin {
   late stt.SpeechToText _speech;
+  bool _isSpeechInitialized = false;
   bool _isListening = false;
   String _spokenWords = '';
-  String _feedbackMessage = 'Tap the microphone and speak your command';
+  String _feedbackMessage = 'Tap the microphone and speak, or type a command';
   bool? _lastActionSuccess;
+  String? _lastExecutedText;
   Map<String, dynamic> _customPhrases = {};
-  String _selectedLocale = 'mr_IN'; // Default to Marathi or English
+  String _selectedLocale = 'mr_IN';
   late AnimationController _animController;
+  final TextEditingController _textCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -60,14 +64,17 @@ class _VoiceAssistantModalState extends State<VoiceAssistantModal>
       duration: const Duration(milliseconds: 1000),
     )..repeat(reverse: true);
     _loadCustomPhrases();
-    // Auto-start listening on modal open
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startListening());
+    // Initialize speech with permissions after frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initAndStartListening());
   }
 
   @override
   void dispose() {
     _animController.dispose();
-    _speech.stop();
+    _textCtrl.dispose();
+    try {
+      _speech.stop();
+    } catch (_) {}
     super.dispose();
   }
 
@@ -94,55 +101,139 @@ class _VoiceAssistantModalState extends State<VoiceAssistantModal>
     await prefs.setString('custom_voice_phrases', jsonEncode(_customPhrases));
   }
 
-  Future<void> _startListening() async {
-    final available = await _speech.initialize(
-      onStatus: (status) {
-        if (status == 'done' || status == 'notListening') {
-          setState(() => _isListening = false);
-          if (_spokenWords.isNotEmpty) {
-            _executeCommand(_spokenWords);
-          }
-        }
-      },
-      onError: (error) {
+  Future<bool> _requestPermissions() async {
+    try {
+      final micStatus = await Permission.microphone.request();
+      if (!micStatus.isGranted) {
         setState(() {
-          _isListening = false;
-          _feedbackMessage = 'Speech recognition error: ${error.errorMsg}';
+          _feedbackMessage = 'Microphone permission denied. Enable in Settings to use voice.';
           _lastActionSuccess = false;
         });
-      },
-    );
+        return false;
+      }
 
-    if (available) {
+      // On iOS, speech recognition permission is also required
+      final speechStatus = await Permission.speech.request();
+      if (!speechStatus.isGranted && !speechStatus.isLimited) {
+        // Continue if limited or proceed anyway as SpeechToText initializes its own prompt
+      }
+      return true;
+    } catch (e) {
+      debugPrint('Permission error: $e');
+      return true;
+    }
+  }
+
+  Future<void> _initAndStartListening() async {
+    final hasPerm = await _requestPermissions();
+    if (!hasPerm) return;
+
+    if (!_isSpeechInitialized) {
+      try {
+        _isSpeechInitialized = await _speech.initialize(
+          onStatus: (status) {
+            debugPrint('Speech status: $status');
+            if (status == 'done' || status == 'notListening') {
+              setState(() => _isListening = false);
+              if (_spokenWords.trim().isNotEmpty && _lastExecutedText != _spokenWords.trim()) {
+                _executeCommand(_spokenWords);
+              }
+            }
+          },
+          onError: (error) {
+            debugPrint('Speech error: ${error.errorMsg}');
+            setState(() {
+              _isListening = false;
+              if (error.errorMsg.contains('error_no_match') || error.errorMsg.contains('timeout')) {
+                _feedbackMessage = 'No speech heard. Tap mic to try again or type below.';
+              } else {
+                _feedbackMessage = 'Mic error: ${error.errorMsg}. You can type below!';
+              }
+              _lastActionSuccess = false;
+            });
+          },
+        );
+      } catch (e) {
+        debugPrint('Speech initialize exception: $e');
+        _isSpeechInitialized = false;
+      }
+    }
+
+    if (_isSpeechInitialized) {
+      _startListening();
+    } else {
       setState(() {
-        _isListening = true;
-        _spokenWords = '';
-        _feedbackMessage = 'Listening... Speak naturally';
-        _lastActionSuccess = null;
+        _feedbackMessage = 'Speech recognition initializing... You can also type commands below!';
       });
+    }
+  }
 
-      _speech.listen(
+  Future<void> _startListening() async {
+    if (!_isSpeechInitialized) {
+      await _initAndStartListening();
+      return;
+    }
+
+    // Determine best available locale on device
+    String effectiveLocale = _selectedLocale;
+    try {
+      final locales = await _speech.locales();
+      final ids = locales.map((l) => l.localeId).toList();
+      final match = ids.any((id) =>
+          id.toLowerCase() == _selectedLocale.toLowerCase() ||
+          id.toLowerCase().replaceAll('-', '_') == _selectedLocale.toLowerCase().replaceAll('-', '_'));
+      if (!match && ids.isNotEmpty) {
+        // Fallback to Indian English, Hindi, or first available system locale
+        final fallback = ids.firstWhere(
+          (id) => id.contains('en_IN') || id.contains('en-IN') || id.contains('hi_IN') || id.contains('hi-IN'),
+          orElse: () => ids.first,
+        );
+        effectiveLocale = fallback;
+      }
+    } catch (_) {}
+
+    setState(() {
+      _isListening = true;
+      _spokenWords = '';
+      _lastExecutedText = null;
+      _feedbackMessage = 'Listening... Speak your command now';
+      _lastActionSuccess = null;
+    });
+
+    try {
+      await _speech.listen(
         onResult: (result) {
           setState(() {
             _spokenWords = result.recognizedWords;
           });
+          // Execute immediately on final result
+          if (result.finalResult && result.recognizedWords.trim().isNotEmpty) {
+            if (_lastExecutedText != result.recognizedWords.trim()) {
+              _executeCommand(result.recognizedWords);
+            }
+          }
         },
-        listenFor: const Duration(seconds: 10),
-        pauseFor: const Duration(seconds: 2),
-        localeId: _selectedLocale,
+        listenFor: const Duration(seconds: 12),
+        pauseFor: const Duration(seconds: 3),
+        localeId: effectiveLocale,
+        listenMode: stt.ListenMode.confirmation,
+        cancelOnError: false,
+        partialResults: true,
       );
-    } else {
+    } catch (e) {
       setState(() {
-        _feedbackMessage = 'Speech recognition not available on this device';
-        _lastActionSuccess = false;
+        _isListening = false;
+        _feedbackMessage = 'Listen error: $e';
       });
     }
   }
 
   void _stopListening() {
-    _speech.stop();
+    try {
+      _speech.stop();
+    } catch (_) {}
     setState(() => _isListening = false);
-    if (_spokenWords.isNotEmpty) {
+    if (_spokenWords.trim().isNotEmpty && _lastExecutedText != _spokenWords.trim()) {
       _executeCommand(_spokenWords);
     }
   }
@@ -163,6 +254,9 @@ class _VoiceAssistantModalState extends State<VoiceAssistantModal>
   }
 
   void _executeCommand(String text) {
+    if (text.trim().isEmpty) return;
+    _lastExecutedText = text.trim();
+
     final relayNames = widget.deviceState?.relayNames ??
         ['Relay 1', 'Relay 2', 'Relay 3', 'Relay 4'];
     final totalChannels = widget.deviceState?.relayStates.length ?? 4;
@@ -287,176 +381,241 @@ class _VoiceAssistantModalState extends State<VoiceAssistantModal>
     );
   }
 
+  Widget _buildQuickChip(String label, String command) {
+    return ActionChip(
+      label: Text(label, style: const TextStyle(fontSize: 12, color: Colors.white)),
+      backgroundColor: Colors.white12,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      onPressed: () {
+        setState(() => _spokenWords = command);
+        _executeCommand(command);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
       decoration: const BoxDecoration(
         color: Color(0xFF1E222A),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag handle
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey.withOpacity(0.4),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.mic, color: Colors.tealAccent, size: 24),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Voice Assistant • ${widget.roomName}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
-              ),
-              IconButton(
-                icon: const Icon(Icons.add_comment_outlined, color: Colors.tealAccent),
-                tooltip: 'Add Custom Voice Phrase',
-                onPressed: _showAddCustomPhraseDialog,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Language Selector Chips (Marathi, Hindi, English)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildLanguageChip('मराठी', 'mr_IN'),
-              const SizedBox(width: 8),
-              _buildLanguageChip('हिंदी', 'hi_IN'),
-              const SizedBox(width: 8),
-              _buildLanguageChip('English', 'en_IN'),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Live Transcription
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 50),
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.3),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _isListening
-                    ? Colors.tealAccent.withOpacity(0.5)
-                    : Colors.transparent,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.withOpacity(0.4),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            child: Text(
-              _spokenWords.isEmpty
-                  ? (_isListening ? 'Listening for speech...' : 'Press the mic to speak')
-                  : '"$_spokenWords"',
-              style: TextStyle(
-                fontSize: 16,
-                fontStyle: FontStyle.italic,
-                color: _spokenWords.isEmpty ? Colors.grey : Colors.white,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          const SizedBox(height: 20),
+            const SizedBox(height: 12),
 
-          // Glowing Mic Button
-          GestureDetector(
-            onTap: _isListening ? _stopListening : _startListening,
-            child: AnimatedBuilder(
-              animation: _animController,
-              builder: (context, child) {
-                final scale = _isListening ? 1.0 + (_animController.value * 0.15) : 1.0;
-                return Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: _isListening
-                            ? [Colors.tealAccent, Colors.cyan]
-                            : [Colors.grey.shade700, Colors.grey.shade800],
+            // Header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.mic, color: Colors.tealAccent, size: 24),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Voice Assistant • ${widget.roomName}',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
-                      boxShadow: _isListening
-                          ? [
-                              BoxShadow(
-                                color: Colors.tealAccent.withOpacity(0.4),
-                                blurRadius: 20,
-                                spreadRadius: 4,
-                              )
-                            ]
-                          : [],
                     ),
-                    child: Icon(
-                      _isListening ? Icons.mic : Icons.mic_none,
-                      size: 40,
-                      color: _isListening ? Colors.black : Colors.white70,
-                    ),
-                  ),
-                );
-              },
+                  ],
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_comment_outlined, color: Colors.tealAccent, size: 22),
+                  tooltip: 'Add Custom Voice Phrase',
+                  onPressed: _showAddCustomPhraseDialog,
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 20),
+            const SizedBox(height: 10),
 
-          // Feedback Status Message
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_lastActionSuccess != null) ...[
-                Icon(
-                  _lastActionSuccess! ? Icons.check_circle : Icons.error_outline,
-                  color: _lastActionSuccess! ? Colors.greenAccent : Colors.redAccent,
-                  size: 20,
+            // Language Selector Chips (Marathi, Hindi, English)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildLanguageChip('मराठी', 'mr_IN'),
+                const SizedBox(width: 8),
+                _buildLanguageChip('हिंदी', 'hi_IN'),
+                const SizedBox(width: 8),
+                _buildLanguageChip('English', 'en_IN'),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // Live Transcription
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 50),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _isListening
+                      ? Colors.tealAccent.withOpacity(0.6)
+                      : Colors.transparent,
+                ),
+              ),
+              child: Text(
+                _spokenWords.isEmpty
+                    ? (_isListening ? 'Listening for speech...' : 'Tap the mic or type command below')
+                    : '"$_spokenWords"',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontStyle: FontStyle.italic,
+                  color: _spokenWords.isEmpty ? Colors.grey : Colors.white,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Glowing Mic Button
+            GestureDetector(
+              onTap: _isListening ? _stopListening : _startListening,
+              child: AnimatedBuilder(
+                animation: _animController,
+                builder: (context, child) {
+                  final scale = _isListening ? 1.0 + (_animController.value * 0.15) : 1.0;
+                  return Transform.scale(
+                    scale: scale,
+                    child: Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: _isListening
+                              ? [Colors.tealAccent, Colors.cyan]
+                              : [Colors.grey.shade700, Colors.grey.shade800],
+                        ),
+                        boxShadow: _isListening
+                            ? [
+                                BoxShadow(
+                                  color: Colors.tealAccent.withOpacity(0.4),
+                                  blurRadius: 20,
+                                  spreadRadius: 4,
+                                )
+                              ]
+                            : [],
+                      ),
+                      child: Icon(
+                        _isListening ? Icons.mic : Icons.mic_none,
+                        size: 38,
+                        color: _isListening ? Colors.black : Colors.white70,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // Feedback Status Message
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_lastActionSuccess != null) ...[
+                  Icon(
+                    _lastActionSuccess! ? Icons.check_circle : Icons.error_outline,
+                    color: _lastActionSuccess! ? Colors.greenAccent : Colors.redAccent,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    _feedbackMessage,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _lastActionSuccess == true
+                          ? Colors.greenAccent
+                          : (_lastActionSuccess == false
+                              ? Colors.redAccent
+                              : Colors.white70),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // Quick One-Tap Action Chips
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.center,
+              children: [
+                _buildQuickChip('💡 सर्व चालू (All ON)', 'सर्व चालू करा'),
+                _buildQuickChip('🌑 सर्व बंद (All OFF)', 'सर्व बंद करा'),
+                _buildQuickChip('⚡ लाईट १ चालू', 'लाइट 1 चालू करा'),
+                _buildQuickChip('🔌 लाईट १ बंद', 'लाइट 1 बंद करा'),
+                _buildQuickChip('🔄 Toggle 2', 'toggle 2'),
+              ],
+            ),
+            const SizedBox(height: 14),
+
+            // Direct Text Input Field (Works 100% of the time, offline or online)
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _textCtrl,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'Type: "Light 1 ON", "सर्व बंद करा"...',
+                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                      filled: true,
+                      fillColor: Colors.black26,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onSubmitted: (val) {
+                      if (val.trim().isNotEmpty) {
+                        setState(() => _spokenWords = val.trim());
+                        _executeCommand(val.trim());
+                        _textCtrl.clear();
+                      }
+                    },
+                  ),
                 ),
                 const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(
-                  _feedbackMessage,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: _lastActionSuccess == true
-                        ? Colors.greenAccent
-                        : (_lastActionSuccess == false
-                            ? Colors.redAccent
-                            : Colors.white70),
-                  ),
-                  textAlign: TextAlign.center,
+                IconButton(
+                  icon: const Icon(Icons.send_rounded, color: Colors.tealAccent),
+                  onPressed: () {
+                    final val = _textCtrl.text.trim();
+                    if (val.isNotEmpty) {
+                      setState(() => _spokenWords = val);
+                      _executeCommand(val);
+                      _textCtrl.clear();
+                    }
+                  },
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Helpful hints
-          const Text(
-            'Try: "Turn ON Light 1" • "Switch OFF Fan" • "All OFF" • "Good Night"',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 10),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

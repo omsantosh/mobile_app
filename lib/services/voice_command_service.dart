@@ -22,24 +22,24 @@ enum VoiceActionType {
 }
 
 class VoiceCommandParser {
-  // Number words mapping (English, Hindi, Marathi)
+  // Number words mapping (English, Hindi, Marathi, digits & Devanagari)
   static final Map<String, int> _numberMap = {
     // 1
-    '1': 0, 'one': 0, 'first': 0, 'ek': 0, 'pehla': 0, 'पहिला': 0, 'पहिली': 0, 'एक': 0, 'pahila': 0, 'pahili': 0,
+    '1': 0, '१': 0, 'one': 0, 'first': 0, 'ek': 0, 'pehla': 0, 'पहिला': 0, 'पहिली': 0, 'एक': 0, 'pahila': 0, 'pahili': 0,
     // 2
-    '2': 1, 'two': 1, 'second': 1, 'do': 1, 'doosra': 1, 'दोन': 1, 'don': 1, 'dusra': 1, 'dusri': 1, 'दुसरा': 1, 'दुसरी': 1,
+    '2': 1, '२': 1, 'two': 1, 'second': 1, 'do': 1, 'doosra': 1, 'दोन': 1, 'don': 1, 'dusra': 1, 'dusri': 1, 'दुसरा': 1, 'दुसरी': 1,
     // 3
-    '3': 2, 'three': 2, 'third': 2, 'teen': 2, 'teesra': 2, 'तीन': 2, 'tisra': 2, 'tisri': 2, 'तिसरा': 2, 'तिसरी': 2,
+    '3': 2, '३': 2, 'three': 2, 'third': 2, 'teen': 2, 'teesra': 2, 'तीन': 2, 'tisra': 2, 'tisri': 2, 'तिसरा': 2, 'तिसरी': 2,
     // 4
-    '4': 3, 'four': 3, 'fourth': 3, 'char': 3, 'chautha': 3, 'चार': 3, 'chaar': 3, 'chauthi': 3, 'चौथा': 3, 'चौथी': 3,
+    '4': 3, '४': 3, 'four': 3, 'fourth': 3, 'char': 3, 'chautha': 3, 'चार': 3, 'chaar': 3, 'chauthi': 3, 'चौथा': 3, 'चौथी': 3,
     // 5
-    '5': 4, 'five': 4, 'fifth': 4, 'paanch': 4, 'panch': 4, 'पाच': 4, 'pach': 4, 'paach': 4, 'pachva': 4, 'पाचवा': 4, 'पाचवी': 4,
+    '5': 4, '५': 4, 'five': 4, 'fifth': 4, 'paanch': 4, 'panch': 4, 'पाच': 4, 'pach': 4, 'paach': 4, 'pachva': 4, 'पाचवा': 4, 'पाचवी': 4,
     // 6
-    '6': 5, 'six': 5, 'sixth': 5, 'chhe': 5, 'che': 5, 'सहा': 5, 'saha': 5, 'sahava': 5, 'सहावा': 5, 'सहावी': 5,
+    '6': 5, '६': 5, 'six': 5, 'sixth': 5, 'chhe': 5, 'che': 5, 'सहा': 5, 'saha': 5, 'sahava': 5, 'सहावा': 5, 'सहावी': 5,
     // 7
-    '7': 6, 'seven': 6, 'seventh': 6, 'saat': 6, 'सात': 6, 'sat': 6, 'satva': 6, 'सातवा': 6, 'सातवी': 6,
+    '7': 6, '७': 6, 'seven': 6, 'seventh': 6, 'saat': 6, 'सात': 6, 'sat': 6, 'satva': 6, 'सातवा': 6, 'सातवी': 6,
     // 8
-    '8': 7, 'eight': 7, 'eighth': 7, 'aath': 7, 'आठ': 7, 'aathva': 7, 'आठवा': 7, 'आठवी': 7,
+    '8': 7, '८': 7, 'eight': 7, 'eighth': 7, 'aath': 7, 'आठ': 7, 'aathva': 7, 'आठवा': 7, 'आठवी': 7,
   };
 
   static VoiceCommandResult parse({
@@ -125,42 +125,40 @@ class VoiceCommandParser {
       );
     }
 
-    // 3. Determine Desired State (ON vs OFF)
+    // 3. Determine Desired State (ON vs OFF vs TOGGLE)
     int? targetState;
-    if (text.contains('turn on') ||
+    final hasOnKeyword = text.contains('turn on') ||
         text.contains('switch on') ||
-        text.contains('chalu karo') ||
-        text.contains('chalu kara') ||
-        text.contains('chalu kar') ||
-        text.contains('चालू करा') ||
+        text.contains('chalu') ||
         text.contains('चालू') ||
-        text.contains('सुरू करा') ||
         text.contains('सुरू') ||
-        text.contains('suru kara') ||
         text.contains('suru') ||
-        text.contains('लावा') ||
+        text.contains('ऑन') ||
         text.contains('lava') ||
+        text.contains('लावा') ||
         text.contains('start') ||
         text.contains('open') ||
         text.contains('lagao') ||
-        text.endsWith(' on')) {
-      targetState = 1;
-    } else if (text.contains('turn off') ||
+        RegExp(r'\bon\b').hasMatch(text);
+
+    final hasOffKeyword = text.contains('turn off') ||
         text.contains('switch off') ||
-        text.contains('band karo') ||
-        text.contains('band kara') ||
-        text.contains('band kar') ||
-        text.contains('बंद करा') ||
+        text.contains('band') ||
         text.contains('बंद') ||
         text.contains('विझवा') ||
         text.contains('थांबवा') ||
+        text.contains('ऑफ') ||
         text.contains('vijhva') ||
         text.contains('vijwa') ||
         text.contains('thambva') ||
         text.contains('stop') ||
         text.contains('close') ||
         text.contains('hatao') ||
-        text.endsWith(' off')) {
+        RegExp(r'\boff\b').hasMatch(text);
+
+    if (hasOnKeyword && !hasOffKeyword) {
+      targetState = 1;
+    } else if (hasOffKeyword && !hasOnKeyword) {
       targetState = 0;
     } else if (text.contains('toggle') || text.contains('ulta') || text.contains('बदला')) {
       targetState = 2;
@@ -169,36 +167,34 @@ class VoiceCommandParser {
     // 4. Match Relay by Name or Number
     int? matchedChannel;
 
-    // Check custom appliance names (e.g., "fan", "ac", "geyser", "light 1", "पंखा", "लाईट")
+    // Check custom appliance names first (e.g., "fan", "ac", "geyser", "light 1", "पंखा", "लाईट", "लाइट")
     for (int i = 0; i < relayNames.length && i < totalChannels; i++) {
       final name = relayNames[i].trim().toLowerCase();
-      if (name.isNotEmpty && text.contains(name)) {
+      if (name.isNotEmpty && (text.contains(name) || name.contains(text))) {
         matchedChannel = i;
         break;
       }
     }
 
-    // If not matched by name, check channel numbers (e.g., "relay 2", "switch 3", "light 1", "दोन नंबर", "लाईट २")
+    // Direct digit matching (1-8 and Devanagari १-८)
     if (matchedChannel == null) {
-      final words = text.split(RegExp(r'\s+'));
-      for (int i = 0; i < words.length; i++) {
-        final w = words[i];
-        if (w == 'relay' || w == 'channel' || w == 'switch' || w == 'light' || w == 'number' ||
-            w == 'नंबर' || w == 'क्रमांक' || w == 'बटण' || w == 'स्विच' || w == 'लाईट' || w == 'पंखा') {
-          if (i + 1 < words.length) {
-            final next = words[i + 1];
-            if (_numberMap.containsKey(next)) {
-              final ch = _numberMap[next]!;
-              if (ch < totalChannels) {
-                matchedChannel = ch;
-                break;
-              }
-            }
-          }
-        } else if (_numberMap.containsKey(w)) {
-          final ch = _numberMap[w]!;
-          if (ch < totalChannels && (text.contains('relay') || text.contains('switch') || text.contains('channel') ||
-              text.contains('नंबर') || text.contains('लाईट') || text.contains('बटण') || text.contains('चालू') || text.contains('बंद'))) {
+      final digitMatch = RegExp(r'[1-8१-८]').firstMatch(text);
+      if (digitMatch != null) {
+        final d = digitMatch.group(0)!;
+        final ch = _numberMap[d];
+        if (ch != null && ch < totalChannels) {
+          matchedChannel = ch;
+        }
+      }
+    }
+
+    // Number words matching (e.g., "first", "second", "पहिला", "दुसरा", "एक", "दोन")
+    if (matchedChannel == null) {
+      for (final entry in _numberMap.entries) {
+        final word = entry.key;
+        if (text.contains(word)) {
+          final ch = entry.value;
+          if (ch < totalChannels) {
             matchedChannel = ch;
             break;
           }
