@@ -277,10 +277,11 @@ class _VoiceAssistantModalState extends State<VoiceAssistantModal>
       if (result.actionType == VoiceActionType.singleRelay &&
           result.channel != null &&
           result.state != null) {
+        final channelNum = result.channel! + 1; // 1-based channel (1..8) for ESP32 & MQTT
         if (result.state == 2) {
-          widget.mqttService.toggleRelay(result.channel!);
+          widget.mqttService.toggleRelay(channelNum);
         } else {
-          widget.mqttService.setRelay(result.channel!, result.state!);
+          widget.mqttService.setRelay(channelNum, result.state!);
         }
       } else if (result.actionType == VoiceActionType.masterAll &&
           result.state != null) {
