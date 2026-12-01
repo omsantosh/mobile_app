@@ -23,7 +23,7 @@ class _IrRemoteScreenState extends State<IrRemoteScreen> {
   Future<void> _loadSavedCodes() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < 8; i++) {
         final code = prefs.getString('ir_code_$i');
         if (code != null) _learnedCodes[i] = code;
       }
@@ -157,13 +157,25 @@ class _IrRemoteScreenState extends State<IrRemoteScreen> {
             ),
             const SizedBox(height: 10),
 
-            ...List.generate(4, (index) => _buildIrTargetCard(
-              target: index,
-              title: 'Relay ${index + 1}',
-              icon: _getChannelIcon(index + 1),
-              isOnline: isOnline,
-              mqtt: mqtt,
-            )),
+            ...List.generate(
+              (mqtt.currentState?.relayStates.isNotEmpty ?? false)
+                  ? mqtt.currentState!.relayStates.length
+                  : 4,
+              (index) {
+                final customName = (mqtt.currentState?.relayNames != null &&
+                        index < mqtt.currentState!.relayNames.length &&
+                        mqtt.currentState!.relayNames[index].isNotEmpty)
+                    ? mqtt.currentState!.relayNames[index]
+                    : 'Relay ${index + 1}';
+                return _buildIrTargetCard(
+                  target: index,
+                  title: customName,
+                  icon: _getChannelIcon(index + 1),
+                  isOnline: isOnline,
+                  mqtt: mqtt,
+                );
+              },
+            ),
 
             const SizedBox(height: 18),
             const Text(
@@ -281,7 +293,7 @@ class _IrRemoteScreenState extends State<IrRemoteScreen> {
   }
 
   String _getTargetLabel(int target) {
-    if (target < 4) return 'Relay ${target + 1}';
+    if (target >= 0 && target < 8) return 'Relay ${target + 1}';
     if (target == 10) return 'ALL ON';
     if (target == 11) return 'ALL OFF';
     return 'Relay';

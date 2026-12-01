@@ -6,51 +6,44 @@ import '../services/mqtt_service.dart';
 class ScenesScreen extends StatelessWidget {
   const ScenesScreen({Key? key}) : super(key: key);
 
-  List<SceneModel> _getDefaultScenes() {
+  List<SceneModel> _getDefaultScenes(int totalChannels) {
+    final chCount = totalChannels >= 8 ? 8 : 4;
     return [
       SceneModel(
         id: 'movie_night',
         name: 'Movie Night',
         iconName: 'movie',
-        actions: [
-          SceneAction(channel: 1, state: 0),
-          SceneAction(channel: 2, state: 1),
-          SceneAction(channel: 3, state: 1),
-          SceneAction(channel: 4, state: 0),
-        ],
+        actions: List.generate(
+          chCount,
+          (i) => SceneAction(channel: i + 1, state: (i == 1 || i == 2) ? 1 : 0),
+        ),
       ),
       SceneModel(
         id: 'all_off',
         name: 'Good Night (All Off)',
         iconName: 'bedtime',
-        actions: [
-          SceneAction(channel: 1, state: 0),
-          SceneAction(channel: 2, state: 0),
-          SceneAction(channel: 3, state: 0),
-          SceneAction(channel: 4, state: 0),
-        ],
+        actions: List.generate(
+          chCount,
+          (i) => SceneAction(channel: i + 1, state: 0),
+        ),
       ),
       SceneModel(
         id: 'morning_wake',
         name: 'Morning Wakeup',
         iconName: 'wb_sunny',
-        actions: [
-          SceneAction(channel: 1, state: 1),
-          SceneAction(channel: 2, state: 1),
-          SceneAction(channel: 3, state: 0),
-          SceneAction(channel: 4, state: 0),
-        ],
+        actions: List.generate(
+          chCount,
+          (i) => SceneAction(channel: i + 1, state: (i == 0 || i == 1 || i == 4) ? 1 : 0),
+        ),
       ),
       SceneModel(
         id: 'work_focus',
         name: 'Work Focus',
         iconName: 'laptop_mac',
-        actions: [
-          SceneAction(channel: 1, state: 1),
-          SceneAction(channel: 2, state: 0),
-          SceneAction(channel: 3, state: 1),
-          SceneAction(channel: 4, state: 1),
-        ],
+        actions: List.generate(
+          chCount,
+          (i) => SceneAction(channel: i + 1, state: (i == 0 || i == 2 || i == 3) ? 1 : 0),
+        ),
       ),
     ];
   }
@@ -74,7 +67,10 @@ class ScenesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final mqtt = Provider.of<MqttService>(context);
     final isOnline = (mqtt.currentState?.isOnline ?? false) || mqtt.isConnected;
-    final scenes = _getDefaultScenes();
+    final totalChannels = (mqtt.currentState?.relayStates.isNotEmpty ?? false)
+        ? mqtt.currentState!.relayStates.length
+        : 4;
+    final scenes = _getDefaultScenes(totalChannels);
 
     return Scaffold(
       appBar: AppBar(

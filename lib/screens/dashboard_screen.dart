@@ -806,6 +806,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return 'tv';
       case 4:
         return 'ac';
+      case 5:
+        return 'fan';
+      case 6:
+        return 'light';
+      case 7:
+        return 'plug';
+      case 8:
+        return 'heater';
       default:
         return 'light';
     }
