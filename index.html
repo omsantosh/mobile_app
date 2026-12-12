@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ThaleSmart">
   <meta name="theme-color" content="#0d1117">
-  
+
   <!-- Apple Touch Icon & PWA Manifest -->
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.json">
@@ -23,6 +23,7 @@
     :root {
       --primary: #00897b;
       --primary-hover: #00796b;
+      --accent: #64ffda;
       --bg: #0d1117;
       --card-bg: #161b22;
       --card-inner: #21262d;
@@ -35,15 +36,16 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; max-width: 600px; margin: 0 auto; -webkit-font-smoothing: antialiased; }
+    body { background-color: var(--bg); color: var(--text); padding: 14px; padding-bottom: 100px; max-width: 600px; margin: 0 auto; -webkit-font-smoothing: antialiased; }
 
     /* Header */
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); }
-    .header h1 { font-size: 20px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); gap: 8px; }
+    .header h1 { font-size: 19px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .header p { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     /* Badge */
-    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
     .badge.online { background: rgba(46, 160, 67, 0.2); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); }
     .badge.offline { background: rgba(248, 81, 73, 0.2); color: #f85149; border: 1px solid rgba(248, 81, 73, 0.4); }
     .dot { width: 8px; height: 8px; border-radius: 50%; }
@@ -51,45 +53,46 @@
     .badge.offline .dot { background: #f85149; }
 
     /* Cards */
-    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-    .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; color: #fff; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; color: #fff; }
 
     /* Room Tabs */
-    .room-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+    .room-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
     .room-tabs::-webkit-scrollbar { display: none; }
-    .room-tab { background: var(--card-inner); border: 1px solid var(--card-border); color: var(--text-muted); padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+    .room-tab { background: var(--card-inner); border: 1px solid var(--card-border); color: var(--text-muted); padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
     .room-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .room-tab.add-btn { border-style: dashed; color: var(--accent); }
 
     /* Relay Grid */
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    .relay-card { background: var(--card-inner); border: 1px solid var(--card-border); border-radius: 14px; padding: 14px; transition: all 0.2s ease; position: relative; }
-    .relay-card.active { border-color: var(--primary); background: rgba(0, 137, 123, 0.15); box-shadow: 0 0 16px rgba(0, 137, 123, 0.2); }
-    .relay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .relay-title { font-weight: 600; font-size: 15px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
-    .rename-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; padding: 2px 4px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .relay-card { background: var(--card-inner); border: 1px solid var(--card-border); border-radius: 14px; padding: 11px; transition: all 0.2s ease; overflow: hidden; }
+    .relay-card.active { border-color: var(--primary); background: rgba(0, 137, 123, 0.16); box-shadow: 0 0 14px rgba(0, 137, 123, 0.2); }
+    .relay-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .relay-title { font-weight: 600; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .rename-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; padding: 2px 4px; flex-shrink: 0; }
 
-    /* Modern Switch */
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    /* Compact Switch neatly fitted inside card */
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #484f58; transition: .25s; border-radius: 34px; }
-    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #484f58; transition: .2s; border-radius: 34px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .2s; border-radius: 50%; }
     input:checked + .slider { background-color: var(--primary); }
-    input:checked + .slider:before { transform: translateX(20px); }
+    input:checked + .slider:before { transform: translateX(18px); }
 
-    .relay-status-text { font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .relay-status-text { font-size: 11px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .relay-card.active .relay-status-text { color: #3fb950; }
     .relay-card:not(.active) .relay-status-text { color: var(--text-muted); }
 
     /* Master Buttons */
-    .btn-row { display: flex; gap: 8px; margin-bottom: 16px; }
-    .btn { flex: 1; padding: 11px 14px; border-radius: 10px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+    .btn-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .btn { flex: 1; padding: 11px 12px; border-radius: 10px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
     .btn.primary { background: var(--primary); color: white; }
     .btn.primary:active { background: var(--primary-hover); transform: scale(0.98); }
     .btn.danger { background: rgba(248, 81, 73, 0.2); color: #f85149; border: 1px solid rgba(248, 81, 73, 0.4); }
     .btn.danger:active { background: rgba(248, 81, 73, 0.35); }
     .btn.secondary { background: var(--card-inner); color: var(--text); border: 1px solid var(--card-border); }
     .btn.secondary:active { background: #30363d; }
-    .btn.small { padding: 5px 10px; font-size: 11px; border-radius: 6px; }
+    .btn.small { padding: 5px 8px; font-size: 11px; border-radius: 6px; }
 
     /* Scenes */
     .scenes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -97,26 +100,90 @@
     .scene-btn:active { background: var(--primary); border-color: var(--primary); transform: scale(0.98); }
 
     /* Telemetry */
-    .telemetry { display: flex; justify-content: space-around; background: var(--card-inner); border-radius: 10px; padding: 10px; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+    .telemetry { display: flex; justify-content: space-around; background: var(--card-inner); border-radius: 10px; padding: 10px; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; gap: 6px; flex-wrap: wrap; }
     .telemetry b { color: #fff; }
 
     /* IR Learning List */
     .ir-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .ir-item { background: var(--card-inner); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; }
-    .ir-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .ir-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 600; gap: 4px; }
+    .ir-item-header span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ir-code { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
 
     /* Collapsible */
-    details { border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; background: var(--card-inner); margin-top: 12px; }
+    details { border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; background: var(--card-inner); margin-top: 10px; }
     summary { font-weight: 600; font-size: 13px; cursor: pointer; color: var(--text-muted); }
     details[open] summary { color: var(--text); margin-bottom: 10px; }
-    input[type="text"], select { width: 100%; background: #0d1117; border: 1px solid var(--card-border); color: #fff; padding: 8px 12px; border-radius: 8px; margin-top: 4px; margin-bottom: 10px; font-size: 13px; }
-    
+    input[type="text"], input[type="time"], select { width: 100%; background: #0d1117; border: 1px solid var(--card-border); color: #fff; padding: 8px 10px; border-radius: 8px; margin-top: 4px; margin-bottom: 10px; font-size: 13px; }
+
     /* Day selector */
     .day-chips { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
     .day-chip { background: #30363d; border: 1px solid var(--card-border); color: #c9d1d9; padding: 4px 8px; border-radius: 12px; font-size: 11px; cursor: pointer; user-select: none; }
     .day-chip.selected { background: var(--primary); color: white; border-color: var(--primary); }
     .sched-row { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+
+    /* Floating Voice FAB */
+    .voice-fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      font-size: 24px;
+      box-shadow: 0 6px 20px rgba(0, 229, 188, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      transition: transform 0.15s;
+    }
+    .voice-fab:active { transform: scale(0.93); }
+
+    /* Voice Assistant Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 1000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .voice-sheet {
+      width: 100%;
+      max-width: 600px;
+      background: #1e222a;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 20px calc(22px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+    }
+    .sheet-handle { width: 40px; height: 4px; background: #484f58; border-radius: 2px; margin: 0 auto 12px; }
+    .lang-row { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px; }
+    .lang-chip { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #ccc; padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .lang-chip.active { background: var(--accent); color: #000; border-color: var(--accent); }
+    .transcript-box { background: rgba(0,0,0,0.35); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; min-height: 46px; font-size: 15px; font-style: italic; color: #fff; margin-bottom: 14px; }
+    .transcript-box.listening { border-color: var(--accent); }
+    .mic-circle {
+      width: 72px; height: 72px; border-radius: 50%; border: none; font-size: 32px;
+      background: #30363d; color: #fff; cursor: pointer; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .mic-circle.listening { background: linear-gradient(135deg, #64ffda, #00bcd4); color: #000; box-shadow: 0 0 22px rgba(100,255,218,0.5); transform: scale(1.06); }
+    .voice-feedback { font-size: 13px; font-weight: 600; margin-bottom: 12px; min-height: 20px; color: var(--text-muted); }
+    .voice-feedback.ok { color: #3fb950; }
+    .voice-feedback.err { color: #f85149; }
+    .quick-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
+    .quick-chip { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; padding: 6px 10px; border-radius: 14px; font-size: 12px; cursor: pointer; }
+    .voice-input-row { display: flex; gap: 8px; align-items: center; }
+    .voice-input-row input { margin: 0; flex: 1; }
+    .voice-input-row button { flex: 0 0 auto; padding: 9px 14px; }
   </style>
 </head>
 <body>
@@ -125,19 +192,22 @@
   <div class="header">
     <div>
       <h1>🏠 ThaleSmart</h1>
-      <p id="dispRoomSubtitle">Living Room Controller</p>
+      <p id="dispRoomSubtitle">Living Room • v1.0.11</p>
     </div>
-    <div id="connectionBadge" class="badge offline" onclick="reconnectMQTT()" style="cursor: pointer;" title="Click to reconnect">
-      <span class="dot"></span>
-      <span id="statusText">Connecting...</span>
+    <div class="header-right">
+      <div id="connectionBadge" class="badge offline" onclick="reconnectMQTT()" style="cursor: pointer;" title="Click to reconnect">
+        <span class="dot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
     </div>
   </div>
 
   <!-- TELEMETRY -->
   <div class="telemetry">
-    <span>IP: <b id="dispIp">192.168.1.115</b></span>
-    <span>Wi-Fi: <b id="dispRssi">-58 dBm</b></span>
-    <span>Uptime: <b id="dispUptime">Active</b></span>
+    <span>IP: <b id="dispIp">--</b></span>
+    <span>Wi-Fi: <b id="dispRssi">--</b></span>
+    <span>Uptime: <b id="dispUptime">--</b></span>
+    <span>Board: <b id="dispChannels">4-Ch</b></span>
   </div>
 
   <!-- ROOM TABS -->
@@ -148,29 +218,29 @@
   <!-- RELAY CONTROL GRID -->
   <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-      <h2>⚡ Relay Controls</h2>
-      <button class="rename-btn" onclick="renameCurrentRoom()" style="font-size: 13px; color: var(--primary);">✏️ Rename Room</button>
+      <h2 style="margin-bottom:0;">⚡ Appliance Controls</h2>
+      <button class="rename-btn" onclick="renameCurrentRoom()" style="font-size: 12px; color: var(--accent);">✏️ Rename Room</button>
     </div>
 
     <!-- Master Buttons -->
     <div class="btn-row">
-      <button class="btn primary" onclick="sendMasterCommand(1)">💡 All ON</button>
-      <button class="btn danger" onclick="sendMasterCommand(0)">🌑 All OFF</button>
+      <button class="btn primary" onclick="sendMasterCommand(1)">💡 ALL ON</button>
+      <button class="btn danger" onclick="sendMasterCommand(0)">🌑 ALL OFF</button>
     </div>
 
     <div class="grid" id="relayGrid">
-      <!-- Populated dynamically -->
+      <!-- Populated dynamically (4 or 8 channels) -->
     </div>
   </div>
 
   <!-- SCENES -->
   <div class="card">
-    <h2>✨ Quick Scenes</h2>
+    <h2>✨ One-Tap Scenes</h2>
     <div class="scenes-grid">
-      <div class="scene-btn" onclick="triggerScene('Morning', [1, 0, 1, 0])">☀️ Morning Mode</div>
-      <div class="scene-btn" onclick="triggerScene('Night', [0, 0, 0, 0])">🌙 Good Night</div>
-      <div class="scene-btn" onclick="triggerScene('Movie', [0, 1, 0, 0])">🎬 Movie Time</div>
-      <div class="scene-btn" onclick="triggerScene('Party', [1, 1, 1, 1])">🎉 All Lights ON</div>
+      <div class="scene-btn" onclick="triggerNamedScene('morning')">☀️ Morning Wakeup</div>
+      <div class="scene-btn" onclick="triggerNamedScene('night')">🌙 Good Night (All Off)</div>
+      <div class="scene-btn" onclick="triggerNamedScene('movie')">🎬 Movie Night</div>
+      <div class="scene-btn" onclick="triggerNamedScene('work')">💻 Work Focus</div>
     </div>
   </div>
 
@@ -178,7 +248,7 @@
   <div class="card">
     <h2>📡 IR Remote Learning (GPIO 23)</h2>
     <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 12px;">
-      Point any remote at ThaleSmart. Click <b>Learn</b>, then press the remote button.
+      Point any TV/AC remote at ThaleSmart. Tap <b>Learn</b>, then press the remote button.
     </p>
 
     <div id="irAlert" style="display:none; padding: 10px; border-radius: 8px; margin-bottom: 10px; background: rgba(210, 153, 34, 0.15); border: 1px solid var(--amber); color: #ffd54f; font-size: 12px; font-weight: 600;">
@@ -186,7 +256,7 @@
     </div>
 
     <div class="ir-grid" id="irGrid">
-      <!-- Populated dynamically -->
+      <!-- Populated dynamically for 4 or 8 relays + All ON/OFF -->
     </div>
   </div>
 
@@ -194,31 +264,28 @@
   <div class="card">
     <h2>⏰ Autonomous Weekly Schedules</h2>
     <div id="schedulesList">
-      <p style="color: var(--text-muted); font-size: 12px;">Loading schedules...</p>
+      <p style="color: var(--text-muted); font-size: 12px;">No active schedules.</p>
     </div>
 
     <details>
       <summary>➕ Add New Schedule</summary>
       <div style="margin-top: 10px;">
-        <label>Select Channel:</label>
+        <label style="font-size:12px; color:var(--text-muted);">Select Appliance:</label>
         <select id="schedChannel">
-          <option value="1">Relay 1</option>
-          <option value="2">Relay 2</option>
-          <option value="3">Relay 3</option>
-          <option value="4">Relay 4</option>
+          <!-- Populated dynamically for 4 or 8 relays -->
         </select>
 
-        <label>Action:</label>
+        <label style="font-size:12px; color:var(--text-muted);">Action:</label>
         <select id="schedAction">
           <option value="1">Turn ON</option>
           <option value="0">Turn OFF</option>
           <option value="2">Toggle</option>
         </select>
 
-        <label>Time (24h format):</label>
+        <label style="font-size:12px; color:var(--text-muted);">Time (24h format):</label>
         <input type="time" id="schedTime" value="06:30">
 
-        <label>Active Days:</label>
+        <label style="font-size:12px; color:var(--text-muted);">Active Days:</label>
         <div class="day-chips" id="dayChips">
           <div class="day-chip selected" data-day="0">Sun</div>
           <div class="day-chip selected" data-day="1">Mon</div>
@@ -229,35 +296,80 @@
           <div class="day-chip selected" data-day="6">Sat</div>
         </div>
 
-        <button class="btn primary small" style="width: 100%;" onclick="addSchedule()">Save Schedule to ThaleSmart</button>
+        <button class="btn primary small" style="width: 100%; padding: 9px;" onclick="addSchedule()">Save Schedule to ThaleSmart</button>
       </div>
     </details>
   </div>
 
-  <!-- NETWORK SETTINGS -->
+  <!-- NETWORK, CHANNEL & OTA SETTINGS -->
   <details class="card">
-    <summary>⚙️ Device & Broker Settings</summary>
+    <summary>⚙️ Device, Board Mode &amp; OTA Settings</summary>
     <div style="margin-top: 10px;">
-      <label>ThaleSmart Device ID:</label>
+      <label style="font-size:12px; color:var(--text-muted);">ThaleSmart Device ID:</label>
       <input type="text" id="deviceIdInput" value="ThaleSmart_E4B1F0">
 
-      <label>MQTT Cloud Broker:</label>
+      <label style="font-size:12px; color:var(--text-muted);">MQTT Cloud Broker:</label>
       <input type="text" id="mqttBroker" value="broker.hivemq.com">
 
-      <button class="btn secondary small" style="width:100%;" onclick="reconnectMQTT()">Save & Reconnect</button>
+      <label style="font-size:12px; color:var(--text-muted);">Default Board Size (Auto-updates when ESP32 connects):</label>
+      <select id="boardModeSelect" onchange="applyManualChannelCount()">
+        <option value="4">4-Channel Relay Board</option>
+        <option value="8">8-Channel Relay Board</option>
+      </select>
+
+      <div class="btn-row" style="margin-top:6px; margin-bottom:0;">
+        <button class="btn primary small" style="padding:9px;" onclick="reconnectMQTT()">Save &amp; Reconnect</button>
+        <button class="btn secondary small" style="padding:9px;" onclick="openOtaPage()">⬆️ Wireless OTA Update</button>
+      </div>
     </div>
   </details>
+
+  <!-- FLOATING VOICE ASSISTANT BUTTON -->
+  <button class="voice-fab" onclick="openVoiceModal()" title="Voice Assistant (मराठी / हिंदी / English)">🎤</button>
+
+  <!-- VOICE ASSISTANT MODAL -->
+  <div class="modal-backdrop" id="voiceModal" onclick="if(event.target===this) closeVoiceModal()">
+    <div class="voice-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-weight:700; font-size:16px;">🎤 Voice Assistant</span>
+        <button class="rename-btn" onclick="closeVoiceModal()" style="font-size:18px; color:#fff;">✕</button>
+      </div>
+
+      <div class="lang-row">
+        <button class="lang-chip active" id="lang_mr" onclick="setVoiceLang('mr-IN')">मराठी</button>
+        <button class="lang-chip" id="lang_hi" onclick="setVoiceLang('hi-IN')">हिंदी</button>
+        <button class="lang-chip" id="lang_en" onclick="setVoiceLang('en-IN')">English</button>
+      </div>
+
+      <div class="transcript-box" id="voiceTranscript">Tap mic to speak or use quick commands below</div>
+
+      <button class="mic-circle" id="voiceMicBtn" onclick="toggleVoiceListening()">🎤</button>
+
+      <div class="voice-feedback" id="voiceFeedback">Ready for Marathi, Hindi &amp; English commands</div>
+
+      <div class="quick-chips">
+        <button class="quick-chip" onclick="runVoiceCommand('सर्व चालू करा')">💡 सर्व चालू</button>
+        <button class="quick-chip" onclick="runVoiceCommand('सर्व बंद करा')">🌑 सर्व बंद</button>
+        <button class="quick-chip" onclick="runVoiceCommand('लाईट १ चालू करा')">⚡ लाईट १ चालू</button>
+        <button class="quick-chip" onclick="runVoiceCommand('लाईट १ बंद करा')">🔌 लाईट १ बंद</button>
+        <button class="quick-chip" onclick="runVoiceCommand('toggle 2')">🔄 Toggle 2</button>
+      </div>
+
+      <div class="voice-input-row">
+        <input type="text" id="voiceTextInput" placeholder='Type: "Light 5 ON", "सर्व बंद करा"...' onkeydown="if(event.key==='Enter') submitTypedVoice()">
+        <button class="btn primary" onclick="submitTypedVoice()">Send</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // Configuration & State with auto-migration from legacy SmartESP
     let storedRooms = null;
     try { storedRooms = JSON.parse(localStorage.getItem('smart_rooms')); } catch(e) {}
     let rooms = storedRooms || [
-      { id: 'room_1', name: 'Living Room', deviceId: 'ThaleSmart_E4B1F0' },
-      { id: 'room_2', name: 'Master Bed', deviceId: 'ThaleSmart_E4B1F0' },
-      { id: 'room_3', name: 'Kitchen', deviceId: 'ThaleSmart_E4B1F0' }
+      { id: 'room_1', name: 'Living Room', deviceId: 'ThaleSmart_E4B1F0' }
     ];
-    // Automatically update any old SmartESP references in rooms
     rooms = rooms.map(r => {
       if (r.deviceId && r.deviceId.startsWith('SmartESP')) {
         r.deviceId = 'ThaleSmart_E4B1F0';
@@ -272,13 +384,20 @@
       currentDeviceId = 'ThaleSmart_E4B1F0';
       localStorage.setItem('esp32_device_id', currentDeviceId);
     }
+
+    let savedChannels = parseInt(localStorage.getItem('esp32_channels') || '8', 10);
+    if (savedChannels !== 4 && savedChannels !== 8) savedChannels = 8;
+
     let mqttClient = null;
-    let relayStates = [0, 0, 0, 0];
-    let relayNames = ['Relay 1', 'Relay 2', 'Relay 3', 'Relay 4'];
+    let lastKnownIp = '';
+    let relayStates = Array(savedChannels).fill(0);
+    let relayNames = Array.from({ length: savedChannels }, (_, i) => `Relay ${i + 1}`);
     let schedules = [
       { channel: 1, action: 1, hour: 6, min: 30, days: 127, enabled: true },
       { channel: 1, action: 0, hour: 23, min: 0, days: 127, enabled: true }
     ];
+
+    const defaultIcons = ['💡', '🔌', '📺', '❄️', '🌀', '💡', '🔌', '🔥'];
 
     // Day chips toggle
     document.addEventListener('click', (e) => {
@@ -287,7 +406,31 @@
       }
     });
 
-    // Render Room Tabs
+    function ensureChannelLength(count) {
+      const target = count >= 8 ? 8 : 4;
+      localStorage.setItem('esp32_channels', String(target));
+      document.getElementById('dispChannels').innerText = `${target}-Ch`;
+      document.getElementById('boardModeSelect').value = String(target);
+      while (relayStates.length < target) relayStates.push(0);
+      if (relayStates.length > target) relayStates = relayStates.slice(0, target);
+      while (relayNames.length < target) relayNames.push(`Relay ${relayNames.length + 1}`);
+      if (relayNames.length > target) relayNames = relayNames.slice(0, target);
+    }
+
+    function applyManualChannelCount() {
+      const val = parseInt(document.getElementById('boardModeSelect').value, 10);
+      ensureChannelLength(val);
+      renderAllViews();
+    }
+
+    function renderAllViews() {
+      renderRelays();
+      renderIrGrid();
+      renderScheduleChannelOptions();
+      renderSchedules();
+    }
+
+    // Render Room Tabs + Add Room button
     function renderRoomTabs() {
       const container = document.getElementById('roomTabs');
       container.innerHTML = '';
@@ -299,12 +442,33 @@
           currentRoomIndex = idx;
           currentDeviceId = r.deviceId;
           document.getElementById('deviceIdInput').value = currentDeviceId;
-          document.getElementById('dispRoomSubtitle').innerText = `${r.name} Controller`;
+          document.getElementById('dispRoomSubtitle').innerText = `${r.name} • ${currentDeviceId}`;
           renderRoomTabs();
           reconnectMQTT();
         };
         container.appendChild(tab);
       });
+
+      const addTab = document.createElement('div');
+      addTab.className = 'room-tab add-btn';
+      addTab.innerText = '+ Add Room';
+      addTab.onclick = addNewRoom;
+      container.appendChild(addTab);
+    }
+
+    function addNewRoom() {
+      const name = prompt('Enter Room Name (e.g. Master Bedroom):', 'Bedroom 1');
+      if (!name || !name.trim()) return;
+      const devId = prompt('Enter ESP32 Device ID (from Serial Monitor):', currentDeviceId);
+      if (!devId || !devId.trim()) return;
+      rooms.push({ id: 'room_' + Date.now(), name: name.trim(), deviceId: devId.trim() });
+      localStorage.setItem('smart_rooms', JSON.stringify(rooms));
+      currentRoomIndex = rooms.length - 1;
+      currentDeviceId = devId.trim();
+      document.getElementById('deviceIdInput').value = currentDeviceId;
+      document.getElementById('dispRoomSubtitle').innerText = `${name.trim()} • ${currentDeviceId}`;
+      renderRoomTabs();
+      reconnectMQTT();
     }
 
     function renameCurrentRoom() {
@@ -313,7 +477,7 @@
       if (newName && newName.trim() !== '') {
         rooms[currentRoomIndex].name = newName.trim();
         localStorage.setItem('smart_rooms', JSON.stringify(rooms));
-        document.getElementById('dispRoomSubtitle').innerText = `${newName.trim()} Controller`;
+        document.getElementById('dispRoomSubtitle').innerText = `${newName.trim()} • ${currentDeviceId}`;
         renderRoomTabs();
         if (mqttClient && mqttClient.isConnected()) {
           const msg = makeMqttMessage(JSON.stringify({ room: newName.trim() }), `home/${currentDeviceId}/config/set`);
@@ -327,7 +491,7 @@
       const newName = prompt(`Enter new name for Relay ${ch}:`, current);
       if (newName && newName.trim() !== '') {
         relayNames[ch - 1] = newName.trim();
-        renderRelays();
+        renderAllViews();
         if (mqttClient && mqttClient.isConnected()) {
           const msg = makeMqttMessage(JSON.stringify({ channel: ch, name: newName.trim() }), `home/${currentDeviceId}/config/set`);
           if (msg) mqttClient.send(msg);
@@ -335,7 +499,7 @@
       }
     }
 
-    // Render Relays
+    // Render Relays (4 or 8 dynamically)
     function renderRelays() {
       const grid = document.getElementById('relayGrid');
       grid.innerHTML = '';
@@ -343,62 +507,78 @@
         const ch = i + 1;
         const active = (relayStates[i] === 1);
         const name = relayNames[i] || `Relay ${ch}`;
+        const icon = defaultIcons[i] || '💡';
 
         const card = document.createElement('div');
         card.className = `relay-card ${active ? 'active' : ''}`;
         card.id = `relayCard_${ch}`;
         card.innerHTML = `
           <div class="relay-header">
-            <span class="relay-title" title="${name}">${name}</span>
+            <span class="relay-title" title="${name}">${icon} ${name}</span>
             <label class="switch">
               <input type="checkbox" id="switch_${ch}" ${active ? 'checked' : ''} onchange="toggleRelay(${ch}, this.checked)">
               <span class="slider"></span>
             </label>
           </div>
           <div class="relay-status-text" id="statusLabel_${ch}">
-            ${active ? '● ON' : '○ OFF'}
+            <span>${active ? '● ON' : '○ OFF'}</span>
             <button class="rename-btn" onclick="editRelayName(${ch})" title="Rename">✏️</button>
           </div>
-          <div style="display: flex; gap: 4px; margin-top: 4px;">
-            <select id="timer_${ch}" style="padding: 2px 4px; font-size: 11px; margin: 0; width: 65%;">
+          <div style="display: flex; gap: 4px; margin-top: 2px;">
+            <select id="timer_${ch}" style="padding: 3px 4px; font-size: 11px; margin: 0; width: 62%;">
               <option value="300">5 min</option>
               <option value="900" selected>15 min</option>
               <option value="1800">30 min</option>
               <option value="3600">1 hr</option>
             </select>
-            <button class="btn secondary small" style="width: 35%; padding: 4px;" onclick="startTimer(${ch})">⏱️ Auto</button>
+            <button class="btn secondary small" style="width: 38%; padding: 4px;" onclick="startTimer(${ch})">⏱️</button>
           </div>
         `;
         grid.appendChild(card);
       }
     }
 
-    // Render IR Grid
+    // Render IR Grid dynamically for 4 or 8 relays + Master ON/OFF
     function renderIrGrid() {
       const grid = document.getElementById('irGrid');
       grid.innerHTML = '';
-      const items = [
-        { id: 0, title: 'Relay 1' },
-        { id: 1, title: 'Relay 2' },
-        { id: 2, title: 'Relay 3' },
-        { id: 3, title: 'Relay 4' },
-        { id: 10, title: 'All ON' },
-        { id: 11, title: 'All OFF' }
-      ];
+      const items = [];
+      for (let i = 0; i < relayStates.length; i++) {
+        items.push({ id: i, title: relayNames[i] || `Relay ${i + 1}` });
+      }
+      items.push({ id: 10, title: '⚡ All ON' });
+      items.push({ id: 11, title: '🌑 All OFF' });
 
       items.forEach(item => {
+        const savedCode = localStorage.getItem(`ir_code_${currentDeviceId}_${item.id}`);
         const div = document.createElement('div');
         div.className = 'ir-item';
         div.innerHTML = `
           <div class="ir-item-header">
-            <span>${item.title}</span>
-            <button class="rename-btn" onclick="clearIrKey(${item.id})">❌</button>
+            <span title="${item.title}">${item.title}</span>
+            <button class="rename-btn" onclick="clearIrKey(${item.id})" title="Clear">❌</button>
           </div>
-          <div class="ir-code" id="irCode_${item.id}">Code: Not Paired</div>
+          <div class="ir-code" id="irCode_${item.id}">${savedCode ? `Code: <b style="color:#3fb950">${savedCode}</b>` : 'Code: Not Paired'}</div>
           <button class="btn primary small" style="width:100%;" onclick="startIrLearn(${item.id})">🎯 Learn Key</button>
         `;
         grid.appendChild(div);
       });
+    }
+
+    // Render Schedule channel options dynamically for 4 or 8 relays
+    function renderScheduleChannelOptions() {
+      const sel = document.getElementById('schedChannel');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      for (let i = 0; i < relayStates.length; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i + 1);
+        opt.innerText = relayNames[i] || `Relay ${i + 1}`;
+        sel.appendChild(opt);
+      }
+      if (prev && parseInt(prev, 10) <= relayStates.length) {
+        sel.value = prev;
+      }
     }
 
     // Render Schedules
@@ -413,34 +593,35 @@
       schedules.forEach((s, idx) => {
         const timeStr = `${String(s.hour).padStart(2, '0')}:${String(s.min).padStart(2, '0')}`;
         const actStr = s.action === 1 ? 'ON' : (s.action === 0 ? 'OFF' : 'TOGGLE');
+        const label = relayNames[s.channel - 1] || `Relay ${s.channel}`;
         let daysStr = (s.days === 127) ? 'Every day' : dayNames.filter((_, i) => (s.days & (1 << i)) !== 0).join(', ');
 
         const row = document.createElement('div');
         row.className = 'sched-row';
         row.innerHTML = `
           <div>
-            <b style="color:var(--primary); font-size:14px;">${timeStr}</b>
-            <span style="margin-left:6px; font-weight:600;">Relay ${s.channel} (${actStr})</span>
+            <b style="color:var(--accent); font-size:14px;">${timeStr}</b>
+            <span style="margin-left:6px; font-weight:600;">${label} (${actStr})</span>
             <div style="color:var(--text-muted); font-size:11px;">${daysStr}</div>
           </div>
-          <button class="btn danger small" onclick="deleteSchedule(${idx})">🗑️</button>
+          <button class="btn danger small" style="flex:0 0 auto;" onclick="deleteSchedule(${idx})">🗑️</button>
         `;
         container.appendChild(row);
       });
     }
 
     function addSchedule() {
-      const ch = parseInt(document.getElementById('schedChannel').value);
-      const act = parseInt(document.getElementById('schedAction').value);
+      const ch = parseInt(document.getElementById('schedChannel').value, 10);
+      const act = parseInt(document.getElementById('schedAction').value, 10);
       const timeVal = document.getElementById('schedTime').value.trim();
       if (!timeVal) return;
       const parts = timeVal.split(':');
-      const hr = parseInt(parts[0]);
-      const mn = parseInt(parts[1]);
+      const hr = parseInt(parts[0], 10);
+      const mn = parseInt(parts[1], 10);
 
       let daysBitmask = 0;
       document.querySelectorAll('#dayChips .day-chip.selected').forEach(c => {
-        daysBitmask |= (1 << parseInt(c.dataset.day));
+        daysBitmask |= (1 << parseInt(c.dataset.day, 10));
       });
       if (daysBitmask === 0) daysBitmask = 127;
 
@@ -455,12 +636,17 @@
       syncSchedulesToESP32();
     }
 
-    // Paho Constructor compatibility helpers
+    function openOtaPage() {
+      const host = lastKnownIp || 'thalesmart.local';
+      window.open(`http://${host}/ota`, '_blank');
+    }
+
+    // Paho MQTT Helpers
     function getPahoClientCtor() {
-      return (window.Paho && (Paho.Client || Paho.MQTT?.Client));
+      return (window.Paho && (Paho.Client || (Paho.MQTT && Paho.MQTT.Client)));
     }
     function makeMqttMessage(payloadStr, topic, retained = false) {
-      const MsgCtor = (window.Paho && (Paho.Message || Paho.MQTT?.Message));
+      const MsgCtor = (window.Paho && (Paho.Message || (Paho.MQTT && Paho.MQTT.Message)));
       if (!MsgCtor) return null;
       const msg = new MsgCtor(payloadStr);
       msg.destinationName = topic;
@@ -492,23 +678,19 @@
       }
     }
 
-    // MQTT Logic (Automatic SSL detection and fallback for HTTPS / GitHub Pages / local file)
     function connectMQTT() {
       cancelReconnectTimer();
       currentDeviceId = document.getElementById('deviceIdInput').value.trim() || currentDeviceId;
       localStorage.setItem('esp32_device_id', currentDeviceId);
 
       const brokerHost = document.getElementById('mqttBroker').value.trim() || 'broker.hivemq.com';
-      const clientId = 'ThaleSmart_Web_' + Math.floor(Math.random() * 1000000);
+      const clientId = 'ThaleSmart_PWA_' + Math.floor(Math.random() * 1000000);
 
       document.getElementById('connectionBadge').className = 'badge offline';
       document.getElementById('statusText').innerText = 'Connecting...';
 
-      // Always try secure WSS port 8884 first
       _tryConnectWithPort(brokerHost, 8884, true, clientId, (errReason) => {
-        // If 8884 fails on local file or HTTP, try WS port 8000
         if (window.location.protocol !== 'https:') {
-          console.warn('WSS 8884 failed, attempting WS port 8000 fallback...');
           _tryConnectWithPort(brokerHost, 8000, false, clientId + '_ws', (err2) => {
             document.getElementById('connectionBadge').className = 'badge offline';
             document.getElementById('statusText').innerText = 'Retry: ' + (err2 || 'Error');
@@ -527,17 +709,14 @@
 
       const ClientCtor = getPahoClientCtor();
       if (!ClientCtor) {
-        console.error('MQTT Library not ready');
         document.getElementById('statusText').innerText = 'Lib Error';
         scheduleReconnect(3000);
         return;
       }
 
-      // Explicit 4 arguments: (host, port, path, clientId)
-      mqttClient = new ClientCtor(brokerHost, Number(brokerPort), "/mqtt", clientId);
+      mqttClient = new ClientCtor(brokerHost, Number(brokerPort), '/mqtt', clientId);
 
-      mqttClient.onConnectionLost = (resp) => {
-        console.warn('MQTT connection lost:', resp);
+      mqttClient.onConnectionLost = () => {
         document.getElementById('connectionBadge').className = 'badge offline';
         document.getElementById('statusText').innerText = 'Offline (Tap)';
         scheduleReconnect(6000);
@@ -557,17 +736,24 @@
             const data = JSON.parse(payload);
             document.getElementById('connectionBadge').className = 'badge online';
             document.getElementById('statusText').innerText = 'Online';
-            if (data.relays) {
-              relayStates = data.relays;
-              renderRelays();
+            if (data.room && data.room.trim()) {
+              document.getElementById('dispRoomSubtitle').innerText = `${data.room} • ${currentDeviceId}`;
             }
-            if (data.names && data.names.length > 0) {
-              relayNames = data.names;
-              renderRelays();
+            if (Array.isArray(data.relays) && data.relays.length > 0) {
+              ensureChannelLength(data.relays.length);
+              relayStates = data.relays.slice();
             }
-            if (data.ip) document.getElementById('dispIp').innerText = data.ip;
-            if (data.wifi_rssi) document.getElementById('dispRssi').innerText = data.wifi_rssi + ' dBm';
-            if (data.uptime_sec) {
+            if (Array.isArray(data.names) && data.names.length > 0) {
+              relayNames = data.names.slice();
+            }
+            renderAllViews();
+
+            if (data.ip) {
+              lastKnownIp = data.ip;
+              document.getElementById('dispIp').innerText = data.ip;
+            }
+            if (data.wifi_rssi !== undefined) document.getElementById('dispRssi').innerText = data.wifi_rssi + ' dBm';
+            if (data.uptime_sec !== undefined) {
               const h = Math.floor(data.uptime_sec / 3600);
               const m = Math.floor((data.uptime_sec % 3600) / 60);
               document.getElementById('dispUptime').innerText = `${h}h ${m}m`;
@@ -579,6 +765,7 @@
             const data = JSON.parse(payload);
             if (data.event === 'learned') {
               document.getElementById('irAlert').style.display = 'none';
+              localStorage.setItem(`ir_code_${currentDeviceId}_${data.target}`, data.code);
               const el = document.getElementById(`irCode_${data.target}`);
               if (el) el.innerHTML = `Code: <b style="color:#3fb950">${data.code}</b>`;
               alert(`✅ Learned IR Button for ${data.action}!`);
@@ -596,14 +783,13 @@
         onSuccess: () => {
           cancelReconnectTimer();
           document.getElementById('connectionBadge').className = 'badge online';
-          document.getElementById('statusText').innerText = 'Online';
+          document.getElementById('statusText').innerText = 'Connected';
           mqttClient.subscribe(`home/${currentDeviceId}/status`);
           mqttClient.subscribe(`home/${currentDeviceId}/state`);
           mqttClient.subscribe(`home/${currentDeviceId}/ir/status`);
         },
         onFailure: (err) => {
           const reason = err ? (err.errorMessage || err.errorCode || 'Timeout') : 'Timeout';
-          console.warn(`MQTT connection failed on port ${brokerPort}:`, err);
           if (onFailCallback) {
             onFailCallback(reason);
           } else {
@@ -615,11 +801,9 @@
       });
     }
 
-    // Auto-reconnect when user returns to Safari tab on iOS
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         if (!mqttClient || !mqttClient.isConnected()) {
-          console.log('App returned to foreground, reconnecting MQTT...');
           reconnectMQTT();
         }
       }
@@ -632,30 +816,60 @@
     }
 
     function toggleRelay(ch, isChecked) {
+      const stateVal = isChecked ? 1 : 0;
+      if (ch >= 1 && ch <= relayStates.length) {
+        relayStates[ch - 1] = stateVal;
+        renderRelays();
+      }
       if (!mqttClient || !mqttClient.isConnected()) return;
-      const msg = makeMqttMessage(JSON.stringify({ channel: ch, state: isChecked ? 1 : 0 }), `home/${currentDeviceId}/set`);
+      const msg = makeMqttMessage(JSON.stringify({ channel: ch, state: stateVal }), `home/${currentDeviceId}/set`);
+      if (msg) mqttClient.send(msg);
+    }
+
+    function sendToggleRelay(ch) {
+      if (ch >= 1 && ch <= relayStates.length) {
+        relayStates[ch - 1] = relayStates[ch - 1] === 1 ? 0 : 1;
+        renderRelays();
+      }
+      if (!mqttClient || !mqttClient.isConnected()) return;
+      const msg = makeMqttMessage(JSON.stringify({ channel: ch, toggle: true }), `home/${currentDeviceId}/set`);
       if (msg) mqttClient.send(msg);
     }
 
     function sendMasterCommand(state) {
+      relayStates = relayStates.map(() => state);
+      renderRelays();
       if (!mqttClient || !mqttClient.isConnected()) return;
       const msg = makeMqttMessage(JSON.stringify({ all: state }), `home/${currentDeviceId}/set`);
       if (msg) mqttClient.send(msg);
     }
 
-    function triggerScene(name, states) {
+    // Dynamic 4-Ch / 8-Ch Scenes matching mobile app v1.0.11
+    function triggerNamedScene(sceneType) {
+      const count = relayStates.length;
+      const actions = [];
+      let sceneName = 'Scene';
+      for (let i = 0; i < count; i++) {
+        let st = 0;
+        if (sceneType === 'morning') { sceneName = 'Morning Wakeup'; st = (i === 0 || i === 1 || i === 4) ? 1 : 0; }
+        else if (sceneType === 'night') { sceneName = 'Good Night (All Off)'; st = 0; }
+        else if (sceneType === 'movie') { sceneName = 'Movie Night'; st = (i === 1 || i === 2) ? 1 : 0; }
+        else if (sceneType === 'work') { sceneName = 'Work Focus'; st = (i === 0 || i === 2 || i === 3) ? 1 : 0; }
+        actions.push({ channel: i + 1, state: st });
+        relayStates[i] = st;
+      }
+      renderRelays();
       if (!mqttClient || !mqttClient.isConnected()) return;
-      const actions = states.map((s, idx) => ({ channel: idx + 1, state: s }));
-      const msg = makeMqttMessage(JSON.stringify({ name: name, actions: actions }), `home/${currentDeviceId}/scene`);
+      const msg = makeMqttMessage(JSON.stringify({ name: sceneName, actions: actions }), `home/${currentDeviceId}/scene`);
       if (msg) mqttClient.send(msg);
     }
 
     function startTimer(ch) {
       if (!mqttClient || !mqttClient.isConnected()) return;
-      const sec = parseInt(document.getElementById(`timer_${ch}`).value);
+      const sec = parseInt(document.getElementById(`timer_${ch}`).value, 10);
       const msg = makeMqttMessage(JSON.stringify({ channel: ch, seconds: sec, state: 0 }), `home/${currentDeviceId}/timer`);
       if (msg) mqttClient.send(msg);
-      alert(`⏱️ Relay ${ch} will automatically turn OFF in ${sec / 60} minutes!`);
+      alert(`⏱️ ${relayNames[ch - 1] || ('Relay ' + ch)} will automatically turn OFF in ${sec / 60} minutes!`);
     }
 
     function syncSchedulesToESP32() {
@@ -675,20 +889,209 @@
     }
 
     function clearIrKey(target) {
+      localStorage.removeItem(`ir_code_${currentDeviceId}_${target}`);
+      const el = document.getElementById(`irCode_${target}`);
+      if (el) el.innerText = 'Code: Not Paired';
       if (!mqttClient || !mqttClient.isConnected()) return;
       const msg = makeMqttMessage(JSON.stringify({ target: target }), `home/${currentDeviceId}/ir/clear`);
       if (msg) mqttClient.send(msg);
-      const el = document.getElementById(`irCode_${target}`);
-      if (el) el.innerText = 'Code: Not Paired';
+    }
+
+    // =========================================================================
+    // VOICE ASSISTANT (Marathi, Hindi, English — Web Speech API + Text Input)
+    // =========================================================================
+    let voiceLang = localStorage.getItem('preferred_voice_locale_web') || 'mr-IN';
+    let recognition = null;
+    let isListening = false;
+
+    const numberMap = {
+      '1': 0, '१': 0, 'one': 0, 'first': 0, 'ek': 0, 'pehla': 0, 'पहिला': 0, 'पहिली': 0, 'एक': 0, 'pahila': 0, 'pahili': 0,
+      '2': 1, '२': 1, 'two': 1, 'second': 1, 'do': 1, 'doosra': 1, 'दोन': 1, 'don': 1, 'dusra': 1, 'dusri': 1, 'दुसरा': 1, 'दुसरी': 1,
+      '3': 2, '३': 2, 'three': 2, 'third': 2, 'teen': 2, 'teesra': 2, 'तीन': 2, 'tisra': 2, 'tisri': 2, 'तिसरा': 2, 'तिसरी': 2,
+      '4': 3, '४': 3, 'four': 3, 'fourth': 3, 'char': 3, 'chautha': 3, 'चार': 3, 'chaar': 3, 'चौथा': 3, 'चौथी': 3,
+      '5': 4, '५': 4, 'five': 4, 'fifth': 4, 'paanch': 4, 'panch': 4, 'पाच': 4, 'pach': 4, 'पाचवा': 4, 'पाचवी': 4,
+      '6': 5, '६': 5, 'six': 5, 'sixth': 5, 'chhe': 5, 'che': 5, 'सहा': 5, 'saha': 5, 'सहावा': 5, 'सहावी': 5,
+      '7': 6, '७': 6, 'seven': 6, 'seventh': 6, 'saat': 6, 'सात': 6, 'sat': 6, 'सातवा': 6, 'सातवी': 6,
+      '8': 7, '८': 7, 'eight': 7, 'eighth': 7, 'aath': 7, 'आठ': 7, 'आठवा': 7, 'आठवी': 7
+    };
+
+    function openVoiceModal() {
+      document.getElementById('voiceModal').classList.add('open');
+      setVoiceLang(voiceLang);
+    }
+
+    function closeVoiceModal() {
+      stopVoiceListening();
+      document.getElementById('voiceModal').classList.remove('open');
+    }
+
+    function setVoiceLang(lang) {
+      voiceLang = lang;
+      localStorage.setItem('preferred_voice_locale_web', lang);
+      document.getElementById('lang_mr').classList.toggle('active', lang === 'mr-IN');
+      document.getElementById('lang_hi').classList.toggle('active', lang === 'hi-IN');
+      document.getElementById('lang_en').classList.toggle('active', lang === 'en-IN');
+    }
+
+    function toggleVoiceListening() {
+      if (isListening) {
+        stopVoiceListening();
+      } else {
+        startVoiceListening();
+      }
+    }
+
+    function startVoiceListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const fb = document.getElementById('voiceFeedback');
+      if (!SpeechRec) {
+        fb.className = 'voice-feedback err';
+        fb.innerText = 'Browser mic not supported here — use Quick Chips or type below!';
+        return;
+      }
+
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = voiceLang;
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          document.getElementById('voiceMicBtn').classList.add('listening');
+          document.getElementById('voiceTranscript').classList.add('listening');
+          document.getElementById('voiceTranscript').innerText = 'Listening... Speak now';
+          fb.className = 'voice-feedback';
+          fb.innerText = `Listening (${voiceLang})...`;
+        };
+
+        recognition.onresult = (event) => {
+          let spoken = '';
+          let isFinal = false;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            spoken += event.results[i][0].transcript;
+            if (event.results[i].isFinal) isFinal = true;
+          }
+          document.getElementById('voiceTranscript').innerText = `"${spoken}"`;
+          if (isFinal && spoken.trim()) {
+            runVoiceCommand(spoken.trim());
+          }
+        };
+
+        recognition.onerror = (e) => {
+          isListening = false;
+          document.getElementById('voiceMicBtn').classList.remove('listening');
+          document.getElementById('voiceTranscript').classList.remove('listening');
+          fb.className = 'voice-feedback err';
+          fb.innerText = `Mic error (${e.error}) — try Quick Chips or type below!`;
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          document.getElementById('voiceMicBtn').classList.remove('listening');
+          document.getElementById('voiceTranscript').classList.remove('listening');
+        };
+
+        recognition.start();
+      } catch (err) {
+        fb.className = 'voice-feedback err';
+        fb.innerText = 'Could not start mic — use Quick Chips or type below!';
+      }
+    }
+
+    function stopVoiceListening() {
+      isListening = false;
+      document.getElementById('voiceMicBtn').classList.remove('listening');
+      document.getElementById('voiceTranscript').classList.remove('listening');
+      if (recognition) {
+        try { recognition.stop(); } catch(e) {}
+      }
+    }
+
+    function submitTypedVoice() {
+      const inp = document.getElementById('voiceTextInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      runVoiceCommand(val);
+    }
+
+    function runVoiceCommand(rawText) {
+      const text = rawText.trim().toLowerCase();
+      document.getElementById('voiceTranscript').innerText = `"${rawText}"`;
+      const fb = document.getElementById('voiceFeedback');
+      const total = relayStates.length;
+
+      const isMasterOff = /all off|turn off all|everything off|sab band|sab off|सगळे बंद|सर्व बंद|सगळं बंद|sagale band|sarva band|good night|sone jao/.test(text);
+      if (isMasterOff) {
+        sendMasterCommand(0);
+        fb.className = 'voice-feedback ok';
+        fb.innerText = '✅ Turned OFF all switches (सर्व बंद केले)';
+        return;
+      }
+
+      const isMasterOn = /all on|turn on all|everything on|sab on|sab chalu|सगळे चालू|सर्व चालू|सगळं चालू|sagale chalu|sarva chalu|all lights on/.test(text);
+      if (isMasterOn) {
+        sendMasterCommand(1);
+        fb.className = 'voice-feedback ok';
+        fb.innerText = '✅ Turned ON all switches (सर्व चालू केले)';
+        return;
+      }
+
+      const hasOn = /turn on|switch on|chalu|चालू|सुरू|suru|ऑन|lava|लावा|start|open|\bon\b/.test(text);
+      const hasOff = /turn off|switch off|band|बंद|विझवा|थांबवा|ऑफ|vijhva|thambva|stop|close|\boff\b/.test(text);
+      let targetState = 2; // default toggle
+      if (hasOn && !hasOff) targetState = 1;
+      else if (hasOff && !hasOn) targetState = 0;
+
+      let matchedIdx = -1;
+      for (let i = 0; i < total; i++) {
+        const nm = (relayNames[i] || '').trim().toLowerCase();
+        if (nm && (text.includes(nm) || nm.includes(text))) {
+          matchedIdx = i;
+          break;
+        }
+      }
+      if (matchedIdx === -1) {
+        const dMatch = text.match(/[1-8१-८]/);
+        if (dMatch && numberMap[dMatch[0]] < total) {
+          matchedIdx = numberMap[dMatch[0]];
+        }
+      }
+      if (matchedIdx === -1) {
+        for (const [word, chIdx] of Object.entries(numberMap)) {
+          if (text.includes(word) && chIdx < total) {
+            matchedIdx = chIdx;
+            break;
+          }
+        }
+      }
+
+      if (matchedIdx !== -1) {
+        const chNum = matchedIdx + 1;
+        const label = relayNames[matchedIdx] || `Relay ${chNum}`;
+        if (targetState === 2) {
+          sendToggleRelay(chNum);
+          fb.className = 'voice-feedback ok';
+          fb.innerText = `✅ Toggled ${label}`;
+        } else {
+          toggleRelay(chNum, targetState === 1);
+          fb.className = 'voice-feedback ok';
+          fb.innerText = `✅ Turned ${targetState === 1 ? 'ON' : 'OFF'} ${label}`;
+        }
+      } else {
+        fb.className = 'voice-feedback err';
+        fb.innerText = '❌ Could not match appliance. Try: "Light 1 ON" or "सर्व बंद करा"';
+      }
     }
 
     // Initialize UI & Connect
     document.getElementById('deviceIdInput').value = currentDeviceId;
+    document.getElementById('dispRoomSubtitle').innerText = `${rooms[0].name} • ${currentDeviceId}`;
+    ensureChannelLength(savedChannels);
     renderRoomTabs();
-    renderRelays();
-    renderIrGrid();
-    renderSchedules();
-    setTimeout(connectMQTT, 400);
+    renderAllViews();
+    setTimeout(connectMQTT, 300);
   </script>
 </body>
 </html>
